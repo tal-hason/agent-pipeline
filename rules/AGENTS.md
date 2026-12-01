@@ -18,7 +18,7 @@ Workspace-specific memory for the agent pipeline. This file is maintained by `/e
 | `/pre-flight` | Pre-Flight Dashboard | 3× `pre-flight` (+ optional `ce-security-lens-reviewer`) |
 | `/update-plan` | Updated `.plan.md` + Amendment Ledger | Conditional 0–2 explorers (`explore`, `ce-correctness-reviewer`) for `evidence-gap` only |
 | `/converge-plan` | Converge outcome + round ledger | Orchestrates nested `/pre-flight` + `/update-plan` |
-| `/execute-plan` | Status + contract lock + todo sync + reconciliation | Red-First ATDD: `execute-plan-tests` (Red harness) → `execute-plan` (Green SUT) |
+| `/execute-plan` | Status + contract lock + todo sync + reconciliation | Red-First ATDD: `execute-plan-tests` (Red harness) → `execute-plan-coder` (Green SUT) |
 | `/codereview` | Code Review report | R1–R6 core + conditional `ce-*` panel |
 | `/open-mr` | PR/MR + monitor outcome | None (`gh` / `glab` CLI monitor) |
 | `/eop` | Session digest + `AGENTS.md` delta | None (terminal) |

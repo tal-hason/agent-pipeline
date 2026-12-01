@@ -98,11 +98,15 @@ agent-pipeline/
 │   ├── probe-before-assume/SKILL.md       # Foundational: evidence-first behavior
 │   ├── cynefin-sense-making/SKILL.md      # Foundational: Cynefin domain classification
 │   └── platform-design-review/SKILL.md    # Foundational: platform review (6 tests + 7 C's)
-├── agents/                                # 69 worker & specialist subagent definitions
-│   ├── codereview.md                      # Core: Principal code reviewer (R1)
-│   ├── pre-flight.md                      # Core: Cynefin confidence auditor
-│   ├── execute-plan.md                    # Core: Plan executor (production code)
-│   ├── execute-plan-tests.md              # Core: Test Specifier (Red-First ATDD)
+├── agents/                                # 73 agents (4 primary stage personas + 69 worker subagents)
+│   ├── architect-bootstrap.md             # Primary agent: Stage 1 coordinator (mainAgent: true)
+│   ├── create-plan.md                     # Primary agent: Stage 2 coordinator (mainAgent: true)
+│   ├── execute-plan.md                    # Primary agent: Stage 7 coordinator (mainAgent: true)
+│   ├── codereviewer.md                    # Primary agent: Stage 8 coordinator (mainAgent: true)
+│   ├── codereview.md                      # Core worker: Principal code reviewer (R1)
+│   ├── pre-flight.md                      # Core worker: Cynefin confidence auditor
+│   ├── execute-plan-coder.md              # Core worker: Plan coder (production code, Green SUT)
+│   ├── execute-plan-tests.md              # Core worker: Test Specifier (Red-First ATDD)
 │   ├── probe-runner.md                    # Core: Safe-to-fail experiment runner
 │   ├── uiux-expert.md                     # Core: UI/UX design orchestrator
 │   ├── generate-shebangs.md               # Core: @ai-rules header generator
@@ -182,6 +186,8 @@ cp -r agent-pipeline/{skills,agents,rules} /path/to/project/.agents/
 See [`docs/pipeline-howto.md`](docs/pipeline-howto.md) for the full guide.
 
 ### Quick start
+
+In Antigravity, you can also select `architect-bootstrap`, `create-plan`, `execute-plan`, or `codereviewer` directly from **Main Agent ▸ Agents** instead of typing the `/` slash command.
 
 ```
 /architect-bootstrap ~/Git/my-project

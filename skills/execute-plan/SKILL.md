@@ -15,7 +15,7 @@ description: >-
 Execute via **Red-First ATDD Closed Loop**:
 1. **Phase 4A (Red Harness):** Dispatch `execute-plan-tests` to author 4-layer acceptance scenarios and protocol drivers from Step 7, then prove tests fail for the expected domain reason (**RED**).
 2. **Phase 4B (Contract Lock):** Seal test files by recording their paths and git SHAs. The code executor has zero permission to modify or relax tests.
-3. **Phase 4C (Green Implementation):** Dispatch `execute-plan` to write production code until all locked acceptance tests pass (**GREEN**).
+3. **Phase 4C (Green Implementation):** Dispatch `execute-plan-coder` to write production code until all locked acceptance tests pass (**GREEN**).
 4. **Phase 4D (Micro-Batch Verification):** Verify tests are untouched, run the full verification suite, and sync todo status.
 
 **Requires:** `{slug}.plan.md` and ideally a latest `*-Pre-Flight-Review_*.md` (soft gate).
@@ -112,8 +112,8 @@ Follow Farley's 3 rules for AI execution:
 1. Record test file paths and git SHAs (`git hash-object` / `git diff`).
 2. The test suite is now the **locked behavioral contract (Setpoint)**.
 
-### Phase 4C: Code Executor (`execute-plan`)
-1. Dispatch `execute-plan` (`agents/execute-plan.md`) with the Execution Context Package, sealed test paths, and failing test diagnostics.
+### Phase 4C: Code Executor (`execute-plan-coder`)
+1. Dispatch `execute-plan-coder` (`agents/execute-plan-coder.md`) with the Execution Context Package, sealed test paths, and failing test diagnostics.
 2. **Anti-Tampering Rule Enforced:** The prompt strictly forbids editing, deleting, or relaxing any test files.
 3. Executor iterates in small batches on production code until all locked acceptance tests turn **GREEN**.
 
@@ -138,7 +138,7 @@ After Phase 4 completes, the main agent verifies contract integrity:
 | Outcome | Action |
 | :--- | :--- |
 | **All tests pass & contract intact** | Tests validate implementation cleanly. Proceed to Step 6. |
-| **Tests fail — implementation bug** | Re-dispatch `execute-plan` worker to fix implementation code (main agent MUST NOT patch code directly). |
+| **Tests fail — implementation bug** | Re-dispatch `execute-plan-coder` worker to fix implementation code (main agent MUST NOT patch code directly). |
 | **Test was tampered with by executor** | Revert test mutations; re-dispatch executor with strict warning to fix production code only. |
 | **Spec rows uncovered** | Dispatch `execute-plan-tests` to add missing scenarios before proceeding. |
 
@@ -165,7 +165,7 @@ Ensure `.plan.md` frontmatter reflects actual todo statuses from execution.
 
 ## Anti-Patterns
 
-- Main agent patching production code directly instead of delegating to `execute-plan`
+- Main agent patching production code directly instead of delegating to `execute-plan-coder`
 - Ignoring latest pre-flight report when a newer one exists
 - Refusing execution because an older pre-flight failed (use latest only)
 - Letting the code executor modify or relax sealed test files
@@ -183,7 +183,7 @@ Ensure `.plan.md` frontmatter reflects actual todo statuses from execution.
 | 4 | `/pre-flight` | main agent (+ `pre-flight` auditors, iterative) |
 | 5 | `/update-plan` | main agent (+ conditional explorers) |
 | 6 | `/converge-plan` | main agent (orchestrates pre-flight ⇄ update-plan) |
-| 7 | `/execute-plan` | **main agent** (+ `execute-plan-tests` + `execute-plan`) |
+| 7 | `/execute-plan` | **main agent** (+ `execute-plan-tests` + `execute-plan-coder`) |
 | 8 | `/codereview` | main agent (+ specialized review panel) |
 | 9 | `/open-mr` | main agent (+ CI & review monitor) |
 | 10 | `/eop` | main agent (terminal) |

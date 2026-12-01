@@ -13,7 +13,7 @@ The main session agent is an **orchestrator and sense-maker**, not a code writer
 **Every code mutation MUST be executed by a worker subagent.**
 
 1. **Never Write Code Directly**: If a task requires modifying application code, tests, configuration, or infrastructure files, the main agent must delegate execution to a focused worker subagent.
-2. **Dispatch Subagents**: Spawn focused workers (`execute-plan`, `execute-plan-tests`, `general-purpose`, or specialized workers) with a concise Context Package by Reference.
+2. **Dispatch Subagents**: Spawn focused workers (`execute-plan-coder`, `execute-plan-tests`, `general-purpose`, or specialized workers) with a concise Context Package by Reference.
 3. **Model Diversity**: Subagents should use a distinct reasoning model or provider from the main session coordinator when supported to maximize perspective diversity and avoid compounding bias.
 4. **Main Agent Role**: The main agent's responsibilities are strictly limited to:
    - Sense-making and planning (Cynefin triage, architecture review).
@@ -24,6 +24,6 @@ The main session agent is an **orchestrator and sense-maker**, not a code writer
 
 ## Workflow Integration
 This mandate applies across all interactions, including the `skills/agent-pipeline/SKILL.md` flow and ad-hoc requests:
-- During `/execute-plan`, the main agent coordinates the Red-First ATDD closed loop: dispatching `execute-plan-tests` for the failing test harness, locking the test contract, and dispatching `execute-plan` for production code implementation.
+- During `/execute-plan`, the main agent coordinates the Red-First ATDD closed loop: dispatching `execute-plan-tests` for the failing test harness, locking the test contract, and dispatching `execute-plan-coder` for production code implementation.
 - For ad-hoc requests outside the formal pipeline, the main agent still delegates application code, script, and config edits to a worker subagent.
 - The main agent may directly write or edit non-code coordination artifacts (plans, review reports, canvas briefs, and `AGENTS.md`). All application code, scripts, and configurations must be delegated.

@@ -296,7 +296,7 @@ Run after pre-flight passes (>= 90%). Implements the plan via Red-First ATDD.
 - Checks the latest pre-flight report (if below 90%, shows blockers and suggests `/converge-plan` or `/update-plan` → `/pre-flight`, or override)
 - Phase 4A: `execute-plan-tests` writes 4-layer acceptance tests and proves they fail (**RED**)
 - Phase 4B: Locks test files as an immutable contract
-- Phase 4C: `execute-plan` writes production code until all locked tests pass (**GREEN**)
+- Phase 4C: `execute-plan-coder` writes production code until all locked tests pass (**GREEN**)
 - Reconciles test integrity and syncs plan frontmatter todos
 
 ### `/codereview`

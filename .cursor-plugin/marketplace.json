@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Structured 10-stage engineering pipeline plugin",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "plugins": [
     {
       "name": "agent-pipeline",
       "source": ".",
-      "description": "Structured 10-stage engineering pipeline (bootstrap, plan, grill-me, pre-flight, update, converge, Red-First ATDD execution, multi-reviewer code review, PR/MR monitor, and continual learning) with 16 skills, 69 subagents, and architecture rules."
+      "description": "Structured 10-stage engineering pipeline (bootstrap, plan, grill-me, pre-flight, update, converge, Red-First ATDD execution, multi-reviewer code review, PR/MR monitor, and continual learning) with 16 skills, 4 primary stage agents, 69 subagents, and architecture rules."
     }
   ]
 }

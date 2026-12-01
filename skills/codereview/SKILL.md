@@ -182,7 +182,7 @@ Path: `.agents/plans/{plan-slug}-Code_Review_YYYY-MM-DD_HHMM.md` (or `.cursor/pl
 1. **Paste full report in this conversation.**
 2. End with:
    - If clean: *"Code review clean. Run `/open-mr` to push, open the PR/MR, and monitor to merge."*
-   - If findings need fixes: fix via worker subagent (`execute-plan`), then re-verify.
+   - If findings need fixes: fix via worker subagent (`execute-plan-coder`), then re-verify.
    - If plan-level gaps: *"Run `/update-plan` or `/converge-plan` before re-executing."*
 
 ## Pipeline position
