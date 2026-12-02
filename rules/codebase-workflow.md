@@ -33,7 +33,7 @@ description: "Codebase conventions, implementation principles, context-gathering
 - Provide full, copy-paste ready content
 - Use consistent function signatures and import/export style
 - Justify architectural changes briefly for future maintainers
-- After each file change, propose a short, meaningful commit message
+- After each file change, propose a short, meaningful commit message; when an agent creates a commit, include the `Generated-by: AI` trailer in the footer (see `ai-attribution`)
 - Build and test TypeScript compilation before committing
 
 ## Efficiency & Context Hygiene
