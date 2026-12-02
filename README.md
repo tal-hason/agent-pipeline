@@ -113,10 +113,11 @@ agent-pipeline/
 │   ├── ce-*.md                            # 51 Compound Engineering specialists & scouts
 │   ├── *-review.md / ci-watcher.md / ...  # 9 compatibility, CI, learning, & code-review agents
 │   └── explore.md / general-purpose.md    # 2 pipeline built-in aliases
-├── rules/                                 # 14 rules (AGENTS.md + 13 modular rules)
+├── rules/                                 # 15 rules (AGENTS.md + 14 modular rules)
 │   ├── AGENTS.md                          # Pipeline contract & cross-session learnings
 │   ├── persona.md                         # Systems Architect persona
 │   ├── orchestrator-mandate.md            # Main-agent delegation of code mutations
+│   ├── ai-attribution.md                  # AI authorship & AI-for-AI skip-review banners
 │   ├── cynefin.md                         # Cynefin sense-making framework
 │   ├── kiss.md                            # KISS problem-solving principle
 │   ├── ai-shebang.md                      # @ai-rules header enforcement
