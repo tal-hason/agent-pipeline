@@ -132,7 +132,12 @@ agent-pipeline/
 ├── hooks/
 │   └── codereview-reminder.sh             # Remind to run /codereview when files changed
 ├── references/
-│   └── architect-brief-canvas.md          # Canvas structure for /architect-bootstrap
+│   ├── architect-brief-canvas.md          # Canvas structure for /architect-bootstrap
+│   └── fence-contract.md                  # Fenced Markdown contract specification (:::step, ::file, ::verify, :::accepted-degradation, :::supersedes)
+├── scripts/
+│   ├── parse-fences.mjs                   # Fence parser, DAG/drift validator & public sanitization gate
+│   ├── validate-fences.mjs                # Fence parser, DAG/drift validator & public sanitization gate
+│   └── validate-fences.test.mjs           # Fence parser, DAG/drift validator & public sanitization gate
 ├── docs/
 │   └── pipeline-howto.md                  # Team onboarding & usage guide
 └── LICENSE                                # MIT License
@@ -220,6 +225,7 @@ Artifacts on disk bridge the gap — Session 1's canvas, `docs/brainstorms/` req
 
 This pipeline is built on:
 
+- **Fenced Markdown contracts** — machine-parseable plan contracts (`:::step`, `::file`, `::verify`, `:::accepted-degradation`, `:::supersedes`) validated with `node scripts/validate-fences.mjs`
 - **[Cynefin framework](https://en.wikipedia.org/wiki/Cynefin_framework)** — classify problems before solving them (Clear/Complicated/Complex/Chaotic)
 - **[Control theory](https://en.wikipedia.org/wiki/Control_theory)** — user intent = setpoint, code = controller, tests/logs = feedback loop
 - **[Hexagonal architecture](https://alistair.cockburn.us/hexagonal-architecture/)** — ports & adapters, domain independence
