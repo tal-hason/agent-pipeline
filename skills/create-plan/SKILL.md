@@ -34,6 +34,13 @@ The only subagents you may spawn are the **3 evidence explorers** in Step 3 (`re
 
 ---
 
+## Memory & Ledger Continuity
+
+- **When `memory_*` MCP tools are available:** Run `memory_search` (e.g., feature domain, affected modules, prior plans) and `memory_neighbors` at Step 1 to retrieve prior plans, decisions, and architectural lineage. Rely on hook auto-sync for `.agents/plans/` artifacts written to disk; call `memory_store` only for non-file synthesis.
+- **When `memory_*` MCP tools are absent:** Operate cleanly on `.agents/plans/`, `.agents/digests/`, and `AGENTS.md` on disk with zero errors or fallback warnings.
+
+---
+
 ## Step 1: Context Recall
 
 Read `AGENTS.md` (workspace and user-level if present), any recent `.agents/digests/*`, and prior plans if relevant.
@@ -175,11 +182,28 @@ Numbered steps. Each must be:
 - **Cynefin-tagged** — Clear / Complicated / Complex
 - **Verification-defined** — build, test, or lint command that proves done
 
+Emit machine-readable fenced directives per `references/fence-contract.md` for every step (`:::step`), affected file (`::file`), and verification command (`::verify`), plus optional `:::supersedes` lineage when replacing an earlier plan (embedding the exact `docId` returned by `memory_search` when MCP is active, or the prior plan slug otherwise):
+
+```markdown
+:::supersedes{doc="prior-plan-docid-or-slug"}
+Replaces the earlier draft with converged scope.
+:::
+
+:::step{id="step-1" depends_on="" cynefin="complicated"}
+::file{path="src/module.ts" role="modify"}
+::file{path="src/module.test.ts" role="test"}
+::verify{kind="unit" cmd="node --test src/module.test.ts"}
+:::
+```
+
+- Validate that all `depends_on` references target declared step IDs and form an acyclic DAG (zero cycles or dangling IDs).
+- Allowed enums (`references/fence-contract.md`): `cynefin` (`clear | complicated | complex | chaotic`), `role` (`modify | create | delete | test`), `kind` (`unit | integration | e2e | lint | build | manual`).
+
 **Complex steps** must include an inline probe template (`rules/plan-probes.md`):
 - Hypothesis, Method (safe-to-fail), Sensing, Acceptance criteria
 - Mark: `**Cynefin: Complex -- probe required**`
 
-**Gate:** Every file in the merged affected-files list must map to ≥1 step.
+**Gate:** Every file in the merged affected-files list must map to ≥1 `::file` directive inside a `:::step` block, and `depends_on` must be acyclic.
 
 ---
 
@@ -253,12 +277,13 @@ isProject: false
 ```
 
 ### 8b. Plan body (required sections)
-1. Mermaid architecture diagram (from Step 2, updated if merge changed scope)
-2. Merged evidence summary
-3. Explorer agreement matrix (from Step 4)
-4. Implementation strategy
-5. Atomic execution steps (with probe templates for Complex)
-6. Verification & Test Specification (from Step 7 — includes test spec table)
+1. Optional `:::supersedes{doc="..."}` block when superseding an earlier plan
+2. Mermaid architecture diagram (from Step 2, updated if merge changed scope)
+3. Merged evidence summary
+4. Explorer agreement matrix (from Step 4)
+5. Implementation strategy
+6. Atomic execution steps using `:::step` / `::file` / `::verify` fenced directives (`references/fence-contract.md`, with probe templates for Complex)
+7. Verification & Test Specification (from Step 7 — includes test spec table)
 
 ### 8c. Mandatory Path & Link Hygiene
 Plans may be committed to repositories and reviewed across environments. Strict portability is mandatory:

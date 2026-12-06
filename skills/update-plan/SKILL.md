@@ -39,6 +39,13 @@ description: >-
 
 ---
 
+## Memory & Ledger Continuity
+
+- **When `memory_*` MCP tools are available:** Run `memory_search` (plan slug, prior pre-flight blockers, related decisions) and `memory_neighbors` at Step 1 to retrieve prior audit history and impacted modules. Rely on hook auto-sync for `.agents/plans/` updates written to disk; call `memory_store` only for non-file synthesis.
+- **When `memory_*` MCP tools are absent:** Operate cleanly on `.agents/plans/`, `.agents/digests/`, and `AGENTS.md` on disk with zero errors or fallback warnings.
+
+---
+
 ## Step 1: Context Recall
 
 Read `AGENTS.md` (workspace and user-level if present), the target `.plan.md`, and all prior `*-Pre-Flight-Review_*.md` reports for this plan slug from `.agents/plans/` (or `.cursor/plans/`).
@@ -152,15 +159,23 @@ Edit `.agents/plans/{slug}.plan.md` (or `.cursor/plans/{slug}.plan.md` — same 
 ### Rewrite rules
 
 1. **Replace, don't stack** — remove stale pseudocode, wrong signatures, obsolete claims; leave one authoritative version.
-2. **Bake into steps** — Path to Green items become part of Atomic Execution Steps / strategy / verification — not a sticky note at the bottom alone.
-3. **Sync dependents** when steps change:
+2. **Preserve fenced IDs & DAG integrity** — keep existing `:::step` `id`s, `::file` paths/roles, `::verify` commands, and `depends_on` edges stable when amending in place (ensuring `depends_on` remains acyclic). When replacing an earlier plan rather than amending in place, emit a `:::supersedes` block per `references/fence-contract.md`:
+
+```markdown
+:::supersedes{doc="prior-plan-docid-or-slug"}
+Reason this plan supersedes the prior plan.
+:::
+```
+
+3. **Bake into steps** — Path to Green items become part of Atomic Execution Steps / strategy / verification — not a sticky note at the bottom alone.
+4. **Sync dependents** when steps change:
    - YAML frontmatter `todos` (one todo per atomic step; Cynefin tag in content)
    - 4-layer Test Specification table (add/adjust rows for new behaviors)
    - Mermaid diagram (only if topology/scope changed)
    - Explorer agreement / evidence summary (only if new evidence landed)
-4. **Complex steps** — if a step becomes Complex, add probe template (`rules/plan-probes.md`).
-5. **Preserve completed work** — do not reset `status: completed` todos unless the step content materially changed (then set `pending` and note why in Revision History).
-6. **Revision History** — append a section (create if missing) with one row for this update:
+5. **Complex steps** — if a step becomes Complex, add probe template (`rules/plan-probes.md`).
+6. **Preserve completed work** — do not reset `status: completed` todos unless the step content materially changed (then set `pending` and note why in Revision History).
+7. **Revision History** — append a section (create if missing) with one row for this update:
 
 ```markdown
 ## Revision History
@@ -190,6 +205,7 @@ Before writing is considered done, verify:
 - [ ] No `blocked-on-user` row was silently assumed
 - [ ] Grep/read the plan: each applied amendment's key phrase or contract appears in the targeted step
 - [ ] Frontmatter todos match atomic steps 1:1
+- [ ] Fenced directives (`:::step`, `::file`, `::verify`, acyclic `depends_on`, optional `:::supersedes`) conform to `references/fence-contract.md`
 - [ ] Every new/changed behavior has ≥1 Test Spec row (or explicit deferral noted)
 - [ ] No step still contains the exact stale claim called out by Path to Green
 - [ ] Probe templates exist for every Complex step

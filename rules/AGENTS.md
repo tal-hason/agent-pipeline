@@ -40,11 +40,17 @@ Workspace-specific memory for the agent pipeline. This file is maintained by `/e
 
 **Rules:** Read `AGENTS.md` and prior artifacts on disk first; enforce AI attribution banners/trailers on all external issue/PR/git writes under user credentials (`rules/ai-attribution.md`); pass Context Packages by Reference in worker prompts; telegraphic (caveman) worker output; delegate all code mutations to worker subagents (`rules/orchestrator-mandate.md`); thinking-tier models for audit/review workers.
 
-**References (not subagents):** `references/architect-brief-canvas.md`
+**References (not subagents):** `references/architect-brief-canvas.md`, `references/fence-contract.md`
 
 **Team how-to:** `docs/pipeline-howto.md` — onboarding guide for the pipeline workflows.
 
 **`/pre-flight` is iterative** — new timestamped report each run; `/execute-plan` uses latest; soft gate ≥ 90%. Default path to green: `/update-plan` (bake Path to Green into the plan) → `/pre-flight` again, or **`/converge-plan`** to automate that loop (max 3 rounds, stall detection, never auto-execute).
+
+## Memory & Ledger Continuity
+
+- **When `memory_*` MCP tools are available:** Run `memory_search` / `memory_neighbors` at stage start to retrieve prior plans, reviews, and lessons learned; rely on hook auto-sync for `.agents/` artifacts written to disk, and use `memory_store` only for non-file synthesis.
+- **When `memory_*` MCP tools are absent:** Operate cleanly on `.agents/plans/`, `.agents/digests/`, and `AGENTS.md` on disk with zero errors or fallback noise.
+- **Fenced contracts:** Plan steps, `::file` targets, `::verify` checks, `:::accepted-degradation` waivers, and `:::supersedes` lineage follow `references/fence-contract.md` and are validated with `node scripts/validate-fences.mjs [plan.md]`.
 
 ---
 

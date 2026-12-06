@@ -22,7 +22,12 @@ Shared flow for all pipeline skills. Every stage uses the same pattern:
 
 ## Context & Artifact Continuity
 
-Every pipeline skill starts by reading `AGENTS.md` (workspace and user-level if present) plus relevant prior stage artifacts in `.agents/plans/` (or `.cursor/plans/`), and ends by persisting its deliverable on disk.
+Every pipeline skill starts by reading `AGENTS.md` (workspace and user-level if present) plus relevant prior stage artifacts in `.agents/plans/` (or `.cursor/plans/`), and ends by persisting its deliverable on disk. Plan steps, file targets, verifications, waivers, and superseding lineage follow the fenced directive grammar in `references/fence-contract.md` (validated by `scripts/validate-fences.mjs [plan.md]`).
+
+## Memory & Ledger Continuity
+
+- **When `memory_*` MCP tools are available:** Call `memory_search` (and `memory_neighbors` when tracing lineage or impacted modules) at stage start to retrieve prior plans, pre-flight/code reviews, and architectural decisions. Rely on hook auto-sync for `.agents/` artifacts written to disk, and reserve `memory_store` for non-file synthesis.
+- **When `memory_*` MCP tools are absent:** Operate cleanly on `.agents/plans/`, `.agents/digests/`, and `AGENTS.md` on disk with zero errors or fallback noise.
 
 | # | Skill | Context read at start | Primary deliverable written |
 | :--- | :--- | :--- | :--- |

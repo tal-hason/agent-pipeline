@@ -35,6 +35,13 @@ Spawn a **Review Panel** of specialized subagents in Step 5 (`readonly: true`). 
 
 ---
 
+## Memory & Ledger Continuity
+
+- **When `memory_*` MCP tools are available:** Run `memory_search` (plan slug, prior review findings, affected module risks) and `memory_neighbors` at Step 1 to retrieve prior decisions and architectural neighbors. Rely on hook auto-sync for `.agents/plans/` reports written to disk; call `memory_store` only for non-file synthesis.
+- **When `memory_*` MCP tools are absent:** Operate cleanly on `.agents/plans/`, `.agents/digests/`, and `AGENTS.md` on disk with zero errors or fallback warnings.
+
+---
+
 ## Step 1: Context Recall
 
 Read `AGENTS.md` (workspace and user-level if present), the active `.plan.md`, and the latest `*-execution-outcome_*.md` if available.
@@ -43,11 +50,16 @@ Read `AGENTS.md` (workspace and user-level if present), the active `.plan.md`, a
 
 ## Step 2: Diff Scope
 
-1. Identify all modified files (`git diff --staged` or branch diff `git diff <base>...HEAD`).
-2. Read `@ai-shebang` on every touched file.
-3. List consumers/callers of modified exports (initial pass).
-4. Estimate diff size (lines changed) and domains touched (API, auth, DB, UI, platform, etc.).
-5. **Security surface scan** — flag if diff touches: auth/authz, secrets/env, user input parsing, public endpoints, crypto/TLS, IAM/RBAC, SQL/command construction, file/path handling, dependency manifests (`package.json`, `go.mod`, `requirements.txt`), container/K8s security context, logging of sensitive data.
+1. Resolve `<base>` via `origin/HEAD` → `main` → `master` → standalone `HEAD` fallback when remote/`main`/`master` refs are absent in local-only repositories.
+2. Identify all modified and untracked workspace files by unioning `git diff --name-only <base>` (or `git diff --staged`) with `git ls-files --others --exclude-standard`, excluding pipeline artifacts under `.agents/plans/` and `.agents/digests/` (`.agents/` artifacts).
+3. **Scope Drift Check (before panel dispatch):** Compare the workspace file set against declared `::file` paths in the active `.plan.md` (`references/fence-contract.md`):
+   - `ORPHAN_CHANGE`: changed or untracked non-artifact file not declared in any `::file` directive.
+   - `UNTOUCHED_TARGET`: declared `::file` (`modify`, `create`, or `delete`) with no workspace change.
+   Include any drift findings in Step 3 Context Package §2/§3.
+4. Read `@ai-shebang` on every touched file.
+5. List consumers/callers of modified exports (initial pass).
+6. Estimate diff size (lines changed) and domains touched (API, auth, DB, UI, platform, etc.).
+7. **Security surface scan** — flag if diff touches: auth/authz, secrets/env, user input parsing, public endpoints, crypto/TLS, IAM/RBAC, SQL/command construction, file/path handling, dependency manifests (`package.json`, `go.mod`, `requirements.txt`), container/K8s security context, logging of sensitive data.
 
 ---
 
@@ -157,7 +169,13 @@ Each prompt MUST include:
 | Downstream impact | **Union** consumers |
 | Security findings | Any exploitable issue = **HIGH** unless proven false positive |
 
-Include dedicated **Security section** and **Reviewer agreement matrix**.
+Include dedicated **Security section**, **Reviewer agreement matrix**, and explicit `:::accepted-degradation` waiver blocks for any user-accepted finding or drift waiver (`ORPHAN_CHANGE` / `UNTOUCHED_TARGET`) per `references/fence-contract.md`:
+
+```markdown
+:::accepted-degradation{finding="R5-1" stage="codereview" follow_up="ISSUE-1"}
+Compensating control and rationale for accepting this finding or scope waiver.
+:::
+```
 
 ---
 
@@ -178,6 +196,8 @@ Do NOT approve push if any check fails.
 ## Step 8: Write & Present
 
 Path: `.agents/plans/{plan-slug}-Code_Review_YYYY-MM-DD_HHMM.md` (or `.cursor/plans/{plan-slug}-Code_Review_YYYY-MM-DD_HHMM.md`).
+
+Ensure any accepted findings or drift waivers in the report are recorded as `:::accepted-degradation` blocks.
 
 1. **Paste full report in this conversation.**
 2. End with:
