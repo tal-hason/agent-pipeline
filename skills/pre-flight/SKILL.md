@@ -35,6 +35,13 @@ Spawn **`pre-flight` auditors** in Step 3 (`readonly: true`). You merge their ou
 
 ---
 
+## Memory & Ledger Continuity
+
+- **When `memory_*` MCP tools are available:** Run `memory_search` (plan slug, prior pre-flight reviews, related risk patterns) and `memory_neighbors` at Step 1 to retrieve prior audit trends and connected components. Rely on hook auto-sync for `.agents/plans/` reports written to disk; call `memory_store` only for non-file synthesis.
+- **When `memory_*` MCP tools are absent:** Operate cleanly on `.agents/plans/`, `.agents/digests/`, and `AGENTS.md` on disk with zero errors or fallback warnings.
+
+---
+
 ## Step 1: Context Recall
 
 Read `AGENTS.md` (workspace and user-level if present), the target `.plan.md`, and all prior `*-Pre-Flight-Review_*.md` reports for this plan slug. Note any Revision History / Amendment Ledger deltas if `/update-plan` ran since the last audit.
@@ -127,6 +134,13 @@ Required sections:
 6. Security Threat Model (if security lane ran — auth assumptions, data exposure, missing controls)
 7. Auditor Disagreements (if any)
 8. Path to Green (blockers + suggestions)
+9. Accepted Waivers (if any) — record any user-accepted soft-gate waivers or deferred plan-level risks using `:::accepted-degradation` per `references/fence-contract.md`:
+
+```markdown
+:::accepted-degradation{finding="PF-1" stage="pre-flight" follow_up="none"}
+Rationale for accepting this pre-flight risk or soft-gate waiver.
+:::
+```
 
 ---
 

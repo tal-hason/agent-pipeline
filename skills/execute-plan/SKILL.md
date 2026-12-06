@@ -36,6 +36,13 @@ Execute via **Red-First ATDD Closed Loop**:
 
 ---
 
+## Memory & Ledger Continuity
+
+- **When `memory_*` MCP tools are available:** Run `memory_search` (plan slug, prior execution outcomes, test/module pitfalls) and `memory_neighbors` at Step 1 to retrieve prior execution context and dependency links. Rely on hook auto-sync for `.agents/plans/` artifacts written to disk; call `memory_store` only for non-file synthesis.
+- **When `memory_*` MCP tools are absent:** Operate cleanly on `.agents/plans/`, `.agents/digests/`, and `AGENTS.md` on disk with zero errors or fallback warnings.
+
+---
+
 ## Step 1: Context Recall
 
 Read `AGENTS.md` (workspace and user-level if present) and any prior `*-execution-outcome_*.md` for this plan slug.
@@ -91,6 +98,14 @@ Using the **latest** pre-flight report:
 
 Iterative pre-flight is **expected**. Never block the user from running `/pre-flight` or `/execute-plan` again.
 
+When the user explicitly overrides a `< 90%`, `Stop`, or missing pre-flight gate, emit an explicit `:::accepted-degradation` waiver block in the execution outcome per `references/fence-contract.md`:
+
+```markdown
+:::accepted-degradation{finding="PREFLIGHT-GATE" stage="execute-plan" follow_up="none"}
+User explicitly overrode pre-flight soft gate ({N}% / {status}); proceeding with Red-First execution.
+:::
+```
+
 ---
 
 ## Step 4: Red-First Phased Dispatch & Contract Lock
@@ -99,6 +114,11 @@ Follow Farley's 3 rules for AI execution:
 1. **Red Before Green:** Run tests before writing implementation code; failure is the only proof the test detects defects.
 2. **Anti-Tampering Contract:** Test files are immutable setpoints. Coding agents must not modify tests to make them pass.
 3. **Small Verifiable Batches:** Step-by-step implementation against the locked test harness.
+
+### Batch Scheduling (`depends_on` DAG + Disjoint `::file` Sets)
+Before dispatching workers, the coordinator parses `:::step`, `depends_on`, and `::file` directives:
+- Reject any cycle or missing `depends_on` step ID before execution starts.
+- Group ready steps (all `depends_on` prerequisites completed) with **disjoint `::file` path sets** into parallel execution batches; serialize steps that share any `::file` target.
 
 ### Phase 4A: Test Specifier (`execute-plan-tests`)
 1. Dispatch `execute-plan-tests` (`agents/execute-plan-tests.md`) with the Execution Context Package by reference.
@@ -130,14 +150,19 @@ After Phase 4 completes, the main agent verifies contract integrity:
 | Check | Command | Expected |
 | :--- | :--- | :--- |
 | Contract Integrity | `git diff --name-only` / SHA compare on test files | Test files unchanged during coder phase |
+| Scope Drift | Union `git diff --name-only <base>` + `git ls-files --others --exclude-standard` (excluding `.agents/plans/` and `.agents/digests/` artifacts) vs declared `::file` paths | Zero unexplained `ORPHAN_CHANGE` or `UNTOUCHED_TARGET` items |
 | Test Execution | project test runner | 100% pass |
 | Spec Coverage | test report vs plan Step 7 scenarios | every scenario covered |
+
+**Resolving `<base>`:** Resolve the comparison base in order: `origin/HEAD` → `main` → `master` → standalone `HEAD` fallback when remote/`main`/`master` refs are absent in local-only repositories.
 
 ### Reconciliation outcomes
 
 | Outcome | Action |
 | :--- | :--- |
 | **All tests pass & contract intact** | Tests validate implementation cleanly. Proceed to Step 6. |
+| **`ORPHAN_CHANGE` detected** | Changed or untracked file outside `.agents/` artifacts is missing from `::file` directives — surface to user to amend plan (`/update-plan`), revert, or record a `:::accepted-degradation` waiver. |
+| **`UNTOUCHED_TARGET` detected** | Declared `::file` (`modify`/`create`/`delete`) has no workspace diff — verify whether the step was skipped, incomplete, or superseded. |
 | **Tests fail — implementation bug** | Re-dispatch `execute-plan-coder` worker to fix implementation code (main agent MUST NOT patch code directly). |
 | **Test was tampered with by executor** | Revert test mutations; re-dispatch executor with strict warning to fix production code only. |
 | **Spec rows uncovered** | Dispatch `execute-plan-tests` to add missing scenarios before proceeding. |

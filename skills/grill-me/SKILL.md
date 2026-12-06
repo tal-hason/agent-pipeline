@@ -44,6 +44,13 @@ description: >-
 
 ---
 
+## Memory & Ledger Continuity
+
+- **When `memory_*` MCP tools are available:** Run `memory_search` (plan slug, prior locked decisions, domain constraints) and `memory_neighbors` at Step 1 to retrieve prior decisions and impacted boundaries. Rely on hook auto-sync for `.agents/plans/` updates written to disk; call `memory_store` only for non-file synthesis.
+- **When `memory_*` MCP tools are absent:** Operate cleanly on `.agents/plans/`, `.agents/digests/`, and `AGENTS.md` on disk with zero errors or fallback warnings.
+
+---
+
 ## Step 1: Context Recall
 
 Read `AGENTS.md` (workspace and user-level if present), the target `.plan.md`, and — if invoked after an audit or convergence run — the latest `*-Pre-Flight-Review_*.md` and/or `*-converge-outcome_*.md` in `.agents/plans/` (or `.cursor/plans/`).

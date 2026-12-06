@@ -28,6 +28,13 @@ description: >-
 
 ---
 
+## Memory & Ledger Continuity
+
+- **When `memory_*` MCP tools are available:** Run `memory_search` (plan slug, prior lessons learned, open threads) and `memory_neighbors` at Step 1 to deduplicate learnings before updating `AGENTS.md`. Rely on hook auto-sync for `.agents/digests/` session digests written to disk, and call `memory_store` only for non-file synthesis (such as cross-session insights not persisted to a separate artifact).
+- **When `memory_*` MCP tools are absent:** Operate cleanly on `.agents/plans/`, `.agents/digests/`, and `AGENTS.md` on disk with zero errors or fallback warnings.
+
+---
+
 ## Step 1: Context Recall
 
 Read workspace and user-level `AGENTS.md` plus the session's produced artifacts (plan, pre-flight, execution outcome, code review, open-mr outcome).

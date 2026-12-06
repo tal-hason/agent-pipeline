@@ -47,6 +47,13 @@ description: >-
 
 ---
 
+## Memory & Ledger Continuity
+
+- **When `memory_*` MCP tools are available:** Run `memory_search` (plan slug, repo CI/bot rules, prior PR/MR lessons) and `memory_neighbors` at Step 1 to surface repo-specific merge gates and bot caveats. Rely on hook auto-sync for `.agents/plans/` outcomes written to disk; call `memory_store` only for non-file synthesis.
+- **When `memory_*` MCP tools are absent:** Operate cleanly on `.agents/plans/`, `.agents/digests/`, and `AGENTS.md` on disk with zero errors or fallback warnings.
+
+---
+
 ## Step 1: Context Recall
 
 Read `AGENTS.md` (workspace and user-level if present), the active `.plan.md`, and the latest `*-Code_Review_*.md` report so the PR/MR description reflects verified changes, test results, and review status.

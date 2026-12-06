@@ -51,6 +51,13 @@ Round 3:  /pre-flight
 
 ---
 
+## Memory & Ledger Continuity
+
+- **When `memory_*` MCP tools are available:** Run `memory_search` (plan slug, prior pre-flight / convergence blockers, recurring pitfalls) and `memory_neighbors` at Step 1 to seed the loop with prior context. Rely on hook auto-sync for `.agents/plans/` reports and outcomes written to disk; call `memory_store` only for non-file synthesis.
+- **When `memory_*` MCP tools are absent:** Operate cleanly on `.agents/plans/`, `.agents/digests/`, and `AGENTS.md` on disk with zero errors or fallback warnings.
+
+---
+
 ## Step 1: Context & Loop Configuration
 
 1. Read `AGENTS.md` (workspace and user-level if present) for known pitfalls and constraints.

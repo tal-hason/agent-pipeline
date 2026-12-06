@@ -39,6 +39,13 @@ Workers: **specialized scanners** in Step 4 (`readonly`) — **evidence only**. 
 
 ---
 
+## Memory & Ledger Continuity
+
+- **When `memory_*` MCP tools are available:** Run `memory_search` (workspace/service name, prior architecture briefs, lessons learned) and `memory_neighbors` at Step 1 to retrieve prior repo knowledge and structural neighbors. Rely on hook auto-sync for `.agents/` artifacts written to disk; call `memory_store` only for non-file synthesis.
+- **When `memory_*` MCP tools are absent:** Operate cleanly on `.agents/plans/`, `.agents/digests/`, and `AGENTS.md` on disk with zero errors or fallback warnings.
+
+---
+
 ## Step 1: Context Recall
 
 Read `AGENTS.md` (workspace and user-level if present), any existing `docs/brainstorms/*`, `docs/solutions/*`, and recent `.agents/digests/*` before scanning.

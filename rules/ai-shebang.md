@@ -2,7 +2,7 @@
 trigger: glob
 alwaysApply: false
 description: Enforce AI Shebang headers in all code files.
-globs: "**/*.ts, **/*.js, **/*.py, **/*.java, **/*.go, **/*.rb, **/*.cs, **/*.php"
+globs: "**/*.ts, **/*.js, **/*.mjs, **/*.mts, **/*.d.mts, **/*.py, **/*.java, **/*.go, **/*.rb, **/*.cs, **/*.php"
 ---
 
 # AI Shebang Rule
