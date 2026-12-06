@@ -65,3 +65,7 @@ _Add stable, cross-session preferences below. `/eop` appends here._
 ### Auto-merge + Automated PR/MR Bot Commits
 
 When a PR/MR has auto-merge ("merge when pipeline succeeds") enabled and its CI pipeline includes an automated bot with commit/auto-publish capability, a green pipeline does not guarantee the auto-committed content is correct — each bot pass can introduce a fresh regression that gets merged before a human reviews it. When monitoring this kind of PR/MR: diff every bot auto-commit yourself before trusting the next green pipeline, and disable auto-merge on follow-up fix PRs/MRs until the bot behavior is verified.
+
+### Linear Regex Discipline on Markdown Scanners
+
+When scanning large Markdown or text inputs (e.g., up to `512 KB`), anchor quantified character-class runs with negative lookbehind (such as `(?<!\\)\\+`, `(?<![A-Za-z0-9_-])`, `(?<![ \t])[ \t]+`) and benchmark against `100k`-character pathological inputs (`<100ms`) so backtracking cannot trigger quadratic $O(N^2)$ ReDoS.
