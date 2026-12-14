@@ -61,6 +61,9 @@ _Add stable, cross-session preferences below. `/eop` appends here._
 - Commit only when explicitly confirmed (e.g., "yes" after being prompted).
 - When documenting pipeline commands or modes, describe behavior factually — don't editorialize or characterize choices without the user saying so.
 - Preferred pipeline workflow uses two sessions: Session 1 (exploration) scans the workspace and converges on a solution, then outputs a crafted prompt; Session 2 (execution) starts fresh with distilled intent for `/architect-bootstrap` onward — disk artifacts and `AGENTS.md` bridge the gap.
+- When `/codereview` runs against an uncommitted working tree (`HEAD == origin/main`), `git diff <base>...HEAD` is empty and `git diff HEAD` omits untracked files — always specify `git diff HEAD` for tracked edits plus explicit file reads for untracked files in the Code Review Context Package.
+- When delegating sibling-repository edits to a `Workspace: "inherit"` subagent while the sibling checkout is dirty or outside `workspaceUris`, mount a temporary `git worktree` inside a gitignored directory of the active workspace (e.g., `.cache/<repo>-<task>`), and remove the worktree + local merged branch ref post-merge.
+- When dispatching read-only `/pre-flight` auditors with a Context Package by Reference, include an explicit `MANDATORY READS` list instructing every auditor to call `read_file` on both `.plan.md` and referenced target source files before scoring so auditors never penalize confidence expecting inline file dumps.
 
 ### Auto-merge + Automated PR/MR Bot Commits
 
@@ -68,4 +71,4 @@ When a PR/MR has auto-merge ("merge when pipeline succeeds") enabled and its CI 
 
 ### Linear Regex Discipline on Markdown Scanners
 
-When scanning large Markdown or text inputs (e.g., up to `512 KB`), anchor quantified character-class runs with negative lookbehind (such as `(?<!\\)\\+`, `(?<![A-Za-z0-9_-])`, `(?<![ \t])[ \t]+`) and benchmark against `100k`-character pathological inputs (`<100ms`) so backtracking cannot trigger quadratic $O(N^2)$ ReDoS.
+When scanning large Markdown or text inputs (e.g., up to `512 KB`), anchor quantified character-class runs with negative lookbehind (such as `(?<!\\)\\+`, `(?<![A-Za-z0-9_-])`, `(?<![ \t])[ \t]+`) and benchmark against `100k`-character pathological inputs (`<100ms`) so backtracking cannot trigger quadratic $O(N^2)$ ReDoS. Likewise avoid adjacent optional-separated whitespace quantifiers like `\s*["']?\s*[:=]` — collapse to `["']?[ \t]*[:=]` and include delimiter-less space-run inputs (`'key' + ' '.repeat(100000)`) in linear-time benchmarks.
